@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rishi.classroom.dto.Announcement.AnnouncementResponse;
 import com.rishi.classroom.dto.Announcement.CreateAnnouncementRequest;
 import com.rishi.classroom.model.Announcement;
 import com.rishi.classroom.service.AnnouncementService;
@@ -26,23 +27,23 @@ public class AnnouncementController {
 		private AnnouncementService announcementService;
 		
 		@PostMapping("/create")
-		public ResponseEntity<Announcement> createAnnouncement(@RequestParam Long roomId, @RequestParam Long userId, @RequestBody CreateAnnouncementRequest request) {
+		public ResponseEntity<AnnouncementResponse> createAnnouncement(@RequestParam Long roomId, @RequestParam Long userId, @RequestBody CreateAnnouncementRequest request) {
 	        return ResponseEntity.ok(announcementService.createAnnouncement(roomId,userId,request));
 	    }
 		
 		@GetMapping("/{announcementId}")
-	    public ResponseEntity<Announcement> getAnnouncement(@PathVariable Long announcementId) {
+	    public ResponseEntity<AnnouncementResponse> getAnnouncement(@PathVariable Long announcementId) {
 	        return ResponseEntity.ok(announcementService.getAnnouncement(announcementId));
 	    }
 	
 		@GetMapping("/room/{roomId}")
-	    public ResponseEntity<List<Announcement>> getAnnouncementsByRoom(@PathVariable Long roomId) {
+	    public ResponseEntity<List<AnnouncementResponse>> getAnnouncementsByRoom(@PathVariable Long roomId) {
 
 	        return ResponseEntity.ok(announcementService.getAnnouncementsByRoom(roomId));
 	    }
 
 	    @PutMapping("/{announcementId}")
-	    public ResponseEntity<Announcement> updateAnnouncement(@PathVariable Long announcementId, @RequestParam Long userId, @RequestBody CreateAnnouncementRequest request) {
+	    public ResponseEntity<AnnouncementResponse> updateAnnouncement(@PathVariable Long announcementId, @RequestParam Long userId, @RequestBody CreateAnnouncementRequest request) {
 	        return ResponseEntity.ok(announcementService.updateAnnouncement(announcementId,userId,request));
 	    }
 

@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.rishi.classroom.controller.RoomMemberController;
+import com.rishi.classroom.dto.Announcement.AnnouncementResponse;
 import com.rishi.classroom.dto.Announcement.CreateAnnouncementRequest;
+import com.rishi.classroom.dto.Announcement.UserSummaryResponse;
 import com.rishi.classroom.model.Announcement;
 import com.rishi.classroom.model.Room;
 import com.rishi.classroom.model.RoomMember;
@@ -35,7 +37,7 @@ public class AnnouncementServiceImpl implements AnnouncementService{
 	private RoomRepository roomRepository;
 
 	@Override
-	public Announcement createAnnouncement(Long userId, Long roomId, CreateAnnouncementRequest request) {
+	public AnnouncementResponse createAnnouncement(Long roomId, Long userId, CreateAnnouncementRequest request) {
 		User user = userRepository.findById(userId)
 								  .orElseThrow(()->new RuntimeException("Invalid user"));
 		
@@ -51,26 +53,32 @@ public class AnnouncementServiceImpl implements AnnouncementService{
 												.updatedAt(LocalDateTime.now())
 												.build();
 		
-		return announcementRepository.save(announcement);
+		Announcement savedAnnouncement = announcementRepository.save(announcement);
+		return toAnnouncementResponse(savedAnnouncement);
 	}
 
 	@Override
-	public List<Announcement> getAnnouncementsByRoom(Long roomId) {
+	public List<AnnouncementResponse> getAnnouncementsByRoom(Long roomId) {
 		Room room = roomRepository.findById(roomId)
 								  .orElseThrow(()->new RuntimeException("Room not found"));
 		
-		return announcementRepository.findByRoomOrderByCreatedAtDesc(room);
+		return announcementRepository.findByRoomOrderByCreatedAtDesc(room)
+						             .stream()
+						             .map(this::toAnnouncementResponse)
+						             .toList();
 	}
 	
 	@Override
-	public Announcement getAnnouncement(Long announcementId) {
-		return announcementRepository.findById(announcementId)
-									 .orElseThrow(()->new RuntimeException("Announcement not found"));
+	public AnnouncementResponse getAnnouncement(Long announcementId) {
+		Announcement announcement = announcementRepository.findById(announcementId)
+	            										  .orElseThrow(() -> new RuntimeException("Announcement not found"));
+
+	    return toAnnouncementResponse(announcement);
 	}
 
 	
 	@Override
-	public Announcement updateAnnouncement(Long announcementId, Long userId, CreateAnnouncementRequest request) {
+	public AnnouncementResponse updateAnnouncement(Long announcementId, Long userId, CreateAnnouncementRequest request) {
 		
 		Announcement announcement = announcementRepository.findById(announcementId)
 														  .orElseThrow(()->new RuntimeException("Announcement not found"));
@@ -83,7 +91,7 @@ public class AnnouncementServiceImpl implements AnnouncementService{
 		announcement.setContent(request.getContent());
 		announcement.setUpdatedAt(LocalDateTime.now());
 		
-		return announcementRepository.save(announcement);
+		return toAnnouncementResponse(announcement);
 	}
 
 	@Override
@@ -117,7 +125,28 @@ public class AnnouncementServiceImpl implements AnnouncementService{
 		}
 	}
 
-
+	
+	private UserSummaryResponse toUserSummaryResponse(User user) {
+		
+		return UserSummaryResponse.builder()
+								  .id(user.getId())
+								  .name(user.getName())
+								  .profilePicture(user.getProfilepicture())
+								  .build();
+	}
+	
+	
+	private AnnouncementResponse toAnnouncementResponse(Announcement announcement) {
+		return AnnouncementResponse.builder()
+								   .id(announcement.getId())
+								   .roomId(announcement.getRoom().getId())
+								   .title(announcement.getTitle())
+								   .content(announcement.getContent())
+								   .createdBy(toUserSummaryResponse(announcement.getCreatedBy()))
+								   .createdAt(announcement.getCreatedAt())
+								   .updatedAt(announcement.getUpdatedAt())
+								   .build();
+	}
 	
 
 
