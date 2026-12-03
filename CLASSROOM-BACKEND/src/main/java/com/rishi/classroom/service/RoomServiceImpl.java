@@ -68,6 +68,7 @@ public class RoomServiceImpl implements RoomService {
 					  .inviteCode(inviteCode)
 		              .isChatEnabled(true)
 					  .owner(owner)
+					  .isPrivate(request.isPrivate())
 					  .createdAt(LocalDateTime.now())
 					  .updatedAt(LocalDateTime.now())
 					  .build();
