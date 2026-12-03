@@ -91,7 +91,9 @@ public class AnnouncementServiceImpl implements AnnouncementService{
 		announcement.setContent(request.getContent());
 		announcement.setUpdatedAt(LocalDateTime.now());
 		
-		return toAnnouncementResponse(announcement);
+		Announcement savedAnnouncement = announcementRepository.save(announcement);
+		
+		return toAnnouncementResponse(savedAnnouncement);
 	}
 
 	@Override
