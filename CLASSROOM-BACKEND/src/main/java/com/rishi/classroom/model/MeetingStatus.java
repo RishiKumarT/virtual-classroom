@@ -4,5 +4,6 @@ public enum MeetingStatus {
 	SCHEDULED,
 	LIVE,
 	ENDED,
-	CANCELLED
+	CANCELLED,
+	ENDING
 }
