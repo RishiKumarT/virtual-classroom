@@ -1,6 +1,7 @@
 package com.rishi.classroom.service;
 
 import java.util.List;
+import java.io.IOException;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -252,6 +253,45 @@ public class LiveKitServiceImpl implements LiveKitService{
 	    } catch (Exception e) {
 	        throw new RuntimeException("Failed to disable all participant videos", e);
 	    }
+	}
+
+
+	@Override
+	public void closeRoom(String roomName) {
+
+	    try {
+	        Response<Void> response = roomServiceClient.deleteRoom(roomName).execute();
+
+	        if (response.isSuccessful()) {
+	            return;
+	        }
+
+	        if (response.code() == 404 && isRoomAbsent(roomName)) {
+	            return;
+	        }
+
+	        throw new RuntimeException("Failed to close LiveKit room: " + roomName+ ". HTTP status: " + response.code());
+
+	    } catch (IOException e) {
+	        throw new RuntimeException("Unable to confirm closure of LiveKit room: "+ roomName,e);
+	    }
+	}
+	
+	private boolean isRoomAbsent(String roomName) throws IOException {
+
+	    Response<List<LivekitModels.Room>> response = roomServiceClient.listRooms(List.of(roomName)).execute();
+
+	    if (!response.isSuccessful()) {
+	        throw new RuntimeException("Failed to verify LiveKit room absence: " + roomName+ ". HTTP status: " + response.code());
+	    }
+
+	    if (response.body() == null) {
+	        throw new RuntimeException("LiveKit returned an empty response body while verifying room: "+ roomName);
+	    }
+
+	    return response.body()
+	                   .stream()
+	                   .noneMatch(room -> roomName.equals(room.getName()));
 	}
 
 }
